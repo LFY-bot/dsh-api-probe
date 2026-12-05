@@ -72,10 +72,10 @@ try {
 	console.log("路由注册");
 	const ctx = fakeCtx();
 	apply(ctx, {});
-	check("注册了两条路由", ctx.registered.length === 2, String(ctx.registered.length));
+	check("注册了三条路由", ctx.registered.length === 3, String(ctx.registered.length));
 	const paths = ctx.registered.map((r) => r.path).sort();
-	check("路由路径正确", JSON.stringify(paths) === JSON.stringify(["/api/dsh-api-probe/health", "/api/dsh-api-probe/probe"]), JSON.stringify(paths));
-	check("两条都是 exact", ctx.registered.every((r) => r.kind === "exact"));
+	check("路由路径正确", JSON.stringify(paths) === JSON.stringify(["/api/dsh-api-probe/health", "/api/dsh-api-probe/probe", "/api/dsh-api-probe/registration"]), JSON.stringify(paths));
+	check("三条都是 exact", ctx.registered.every((r) => r.kind === "exact"));
 	check("handler 都是函数", ctx.registered.every((r) => typeof r.handler === "function"));
 
 	const probe = ctx.registered.find((r) => r.path.endsWith("/probe"));

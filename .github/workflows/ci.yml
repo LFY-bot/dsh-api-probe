@@ -27,6 +27,8 @@ jobs:
         run: |
           node --check lib/index.js
           node --check lib/client.js
+          node --check lib/registration.js
+          node --check lib/provider-host.js
           node --check tests/check_providers.mjs
 
       # 三个套件缺一不可。只跑一个曾经导致 19 条断言静默失效而套件照样报绿，
@@ -39,6 +41,15 @@ jobs:
 
       - name: 路由与安全栅栏（run_route_tests.js）
         run: node tests/run_route_tests.js
+
+      - name: 检测快照、幂等与恢复
+        run: node tests/run_registration_tests.mjs
+
+      - name: 添加交互与请求序列
+        run: node tests/run_registration_client_tests.mjs
+
+      - name: 宿主配置与凭据适配
+        run: node tests/run_provider_host_tests.mjs
 
       - name: 供应商预设结构校验（离线）
         run: node tests/check_providers.mjs

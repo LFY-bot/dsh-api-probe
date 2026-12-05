@@ -2,6 +2,17 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增 / Added
+
+- 完整体检通过后，在原操作区点击“添加到模型”，只填 Provider ID 和显示名称，保存当前 profile 的新提供商与单一实际验证模型；不改变当前或默认模型。
+- 同次检测的 Host 内存快照、参数/profile 失效、owner 设置权限、冲突保护、提交幂等、状态查询与目录失败重试。
+- 中文/英文确认说明、凭据保存说明及恢复反馈；仅确认后调用宿主凭据机制，普通配置只保留引用。
+- Capability-gated registration against inspected DSH 0.2.2-rc.5 APIs; older hosts retain check/report functionality. OpenAI Bearer and equivalent Anthropic `/v1` + X-Api-Key routes are supported; non-equivalent authentication, Gemini registration, proxy and insecure TLS are explicitly blocked.
+- Provider ID follows the Host custom-provider grammar with no plugin-added length cap; names are trimmed on blur and submit, matching Host schema behavior.
+- 新增快照、客户端交互、宿主保存适配 mock 测试，保留原三个套件；使用和兼容细节见 [verified-provider.md](docs/verified-provider.md)。
+
 ## [1.0.1] — 2026-11-04
 
 ### 修复

@@ -12,7 +12,16 @@ node tests/run_tests.js          # 129 项：探测逻辑、指标口径、各�
 node tests/run_client_tests.mjs  #  75 项：界面数据契约与文案契约
 node tests/run_route_tests.js    #  26 项：HTTP 路由、安全栅栏、NDJSON 流
 node tests/check_providers.mjs   # 供应商地址结构校验（加 --online 逐个探测）
+node tests/run_registration_tests.mjs         # 快照、资格、状态与路由兼容
+node tests/run_registration_client_tests.mjs  # Panel handlers、请求序列与双语反馈
+node tests/run_provider_host_tests.mjs        # Host 适配、并发、部分失败和跨层协定
 ```
+
+`npm test` 会执行原三个套件和新增三个注册套件。新增检查全部使用合成凭据及
+内存 Host/mock API，不改真实 profile，不调用付费 API。客户端 hook 驱动不是浏览器
+布局或实际焦点验证；涉及 UI 的交付还须在授权开发宿主检查真实主题、窄屏、键盘与
+模型选择器，并提供真实前后截图。缺少现场时必须记录未执行，不能用 mock 页面代替。
+注册能力及失败恢复边界见 [verified-provider.md](docs/verified-provider.md)。
 
 ## 硬性约定：三个套件都要跑
 

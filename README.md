@@ -25,11 +25,15 @@ work, is it fast, how fast, how reliable.
   plus a custom entry for anything else.
 - Model IDs are **never hardcoded** — the plugin asks the endpoint's own `/models`
   and offers what that server actually serves.
-- Runs entirely on your machine. Your key is never written to disk or sent anywhere
-  except the endpoint you are testing.
+- Runs entirely on your machine. Checking alone does not store your key.
+- After a complete successful check, **Add to models** asks only for a Provider ID
+  and display name. Confirmation stores the key through DSH credentials and adds
+  the single verified model without changing your selection or defaults.
 
-Three test suites, 230 checks, CI on Node 20 and 24 across Linux and Windows.
-MIT licensed. Runs inside DeepSeek Harness (≥ 0.2.0-rc.2) as a plugin.
+The original three suites remain, alongside registration mock suites.
+MIT licensed. Check-only mode retains DeepSeek Harness ≥ 0.2.0-rc.2 compatibility;
+registration is capability-gated against the inspected 0.2.2-rc.5 host APIs.
+See [registration usage and compatibility](docs/verified-provider.md).
 
 </details>
 
@@ -162,6 +166,15 @@ dsh plugin --profile desktop add link:"/绝对路径/dsh-api-probe"
 
 出来的结果可以直接点 **「复制报告」** 发给别人。
 
+完整体检通过后，点同组的 **「添加到模型」**，仅填写 **Provider ID**（如
+`company-gateway`）和 **显示名称**（如“公司网关”），核对只读摘要后确认。
+地址、Key、宿主协议和模型 ID 全部取自同一次真实检测；自动选模型时保存实际选中的那个。
+添加成功后自行在模型选择器选择，不自动切换模型或修改默认值。
+
+**仅检测不会保存 API Key；确认添加后，将由 DSH 凭据存储保存此 Key。**
+新增保存能力核查于 DSH `0.2.2-rc.5`，通过能力检查启用；代理、特殊 TLS、鉴权或协议
+不能等价配置时明确阻止，旧宿主仍可运行原体检。详见[用法、兼容与恢复说明](docs/verified-provider.md)。
+
 > **为什么预设里没有模型名？** 因为同一个模型在不同厂商的 ID 完全不同
 > （NVIDIA 的 `deepseek-ai/deepseek-v4.1-flash`、Cloudflare 的
 > `@cf/deepseek/deepseek-v4.1-flash`、深度求索官方的 `deepseek-chat` 是同一个东西），
@@ -170,10 +183,11 @@ dsh plugin --profile desktop add link:"/绝对路径/dsh-api-probe"
 
 ### 关于 Key 的安全
 
-- Key 只在这一次请求里用一下，**不写进任何文件**
-- 面板下方的报告里 Key 是打码的（`sk-a****xyz`）
-- 地址、模型、超时这些设置会记住，但**永远不记 Key**
-- Key 的流向只有「你 → 你要测的那个服务商」，没有第三方
+- 仅检测不写入 Key；短期内存快照用于同次检测后的明确确认，未提交快照会过期清理
+- 只有点击“确认添加”后，Key 才交给宿主凭据存储；普通提供商配置仅记录引用
+- 报告里 Key 已打码；流中的提供商错误及 URL 编码回显也会脱敏
+- 地址、模型、Key 不进入浏览器持久化存储；部分高级偏好按原机制记住
+- 检测只访问用户填写的服务商，新增保存和目录核对不会额外发起真实推理请求
 
 ### 需要走网络代理？
 
@@ -226,7 +240,7 @@ dsh-api-probe/
 **跑测试（Node ≥ 20）：**
 
 ```bash
-npm test                    # 三个套件一起跑
+npm test                    # 原三个套件 + 三个新增注册 mock 套件
 npm run check:providers     # 供应商预设结构校验
 ```
 
