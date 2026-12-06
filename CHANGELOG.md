@@ -13,6 +13,14 @@
 - Provider ID follows the Host custom-provider grammar with no plugin-added length cap; names are trimmed on blur and submit, matching Host schema behavior.
 - 新增快照、客户端交互、宿主保存适配 mock 测试，保留原三个套件；使用和兼容细节见 [verified-provider.md](docs/verified-provider.md)。
 
+## [1.0.3] — 2026-12-06
+
+### 修复
+
+- 检测进行中时，结果区原先会显示「还没开始」，与进度条上的「检测中」互相矛盾。
+  现改为蓝色运行态，说明正在逐层探测网络、Key、真实对话和速度，中英文文案同步补齐。
+- 运行中隐藏底部「Key 和地址、模型名都不记」提示，避免与当前状态混在同一视觉层级。
+
 ## [1.0.1] — 2026-11-04
 
 ### 修复

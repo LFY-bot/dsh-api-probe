@@ -32,5 +32,23 @@ jobs:
           node tests/run_client_tests.mjs
           node tests/run_route_tests.js
 
+      - name: 版本已发布则跳过
+        id: version-check
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [ "${{ github.event_name }}" = "release" ]; then
+            if [ "$RELEASE_TAG" != "$PKG_VERSION" ] && [ "$RELEASE_TAG" != "v$PKG_VERSION" ]; then
+              echo "tag $RELEASE_TAG does not match package.json $PKG_VERSION" >&2
+              exit 1
+            fi
+          fi
+          if npm view "dsh-api-probe@$PKG_VERSION" version >/dev/null 2>&1; then
+            echo "already-published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already-published=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: 发布到 npm（带 provenance）
+        if: steps.version-check.outputs.already-published != 'true'
         run: npm publish --provenance --access public

@@ -5,6 +5,7 @@
 [![license](https://img.shields.io/npm/l/dsh-api-probe)](LICENSE)
 
 拿到一个陌生的 API 地址和 Key，不知道它到底能不能用、快不快？
+尤其是在薅**免费 API 池和中转站**的时候——今天还能跑、明天限流、后天突然降智，光看它回不回话根本分不清是哪一种。
 装上这个插件，在 Harness 左侧栏点一下 **「API 体检」**，填两项，点一下按钮，30 秒给你答案。
 
 ![图标](icon.svg)
