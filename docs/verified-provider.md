@@ -15,7 +15,7 @@ Provider ID 沿用宿主自定义提供商的格式：小写字母开头，字�
 
 本实现核查的是 Desktop 安装版 DSH **0.2.2-rc.5** 的源码契约；不是对所有更高版本的无条件保证。基础体检保持原有版本范围，新增保存功能采用能力检查。缺少连接认证、活动 profile、配置编辑器、可编辑的 pi-ai 配置条目、凭据服务或模型目录 API 时，显示不支持，基础体检和报告继续可用。配置条目的 ID 可以不同，适配层通过实际插件类型发现它，不硬编码 profile、entry ID 或配置/凭据文件路径。
 
-直接打开模型设置需要配套 DSH 改动提供的 `settingsNavigation.openSection(sectionId)` 服务。该宿主改动独立位于 `dsh-host-settings-opener` 分支 `feat-settings-open-command`，基于标签 `dsh-v0.2.2-rc.5`；尚未并入安装版。缺少此服务时按钮降级为文字指引，保存和体检不受影响。
+「前往模型设置」按钮依赖宿主可选能力 `settingsNavigation.openSection(sectionId)`。宿主未提供该能力时（当前发布版本即如此），卡片显示只读文字指引「请从侧栏打开 设置 → 模型」，保存与体检都不受影响；接入方式为可选注入，无需宿主改动即可运行。
 
 | 检测 | 保存 | 等价条件 |
 |---|---|---|
@@ -62,4 +62,4 @@ Every probe parameter change, cancellation, rerun or profile switch invalidates 
 
 Use `npm test` for the original three suites and the new mock suites. Real installed-UI screenshots and theme/narrow-screen/selector checks remain unexecuted while browser control is unavailable; hook tests are not layout evidence. Follow the demo steps above when an authorized development host with browser control is available.
 
-With the companion DSH change, **Open model settings** calls `settingsNavigation.openSection('models')` without occupying or replacing the Host launcher. The interface passed independent verification, including a two-instance isolation probe, declarer reload and disposal composite tests; real double-root Cordis composition and real browser behavior remain unverified. The companion change is in `dsh-host-settings-opener` on `feat-settings-open-command`, based on `dsh-v0.2.2-rc.5`, and is not merged into the installed Host. Older hosts show a **Settings → Models** text instruction instead. See [VALIDATION.md](contribution/VALIDATION.md) for actual commands, independent results and remaining evidence gates.
+**Open model settings** uses the optional Host capability `settingsNavigation.openSection('models')`, injected only when present, so it never replaces or occupies the Host launcher. Hosts without that capability — every current release — show the read-only **Settings → Models** instruction instead, and saving plus checking are unaffected. See [VALIDATION.md](contribution/VALIDATION.md) for actual commands, independent results and remaining evidence gates.

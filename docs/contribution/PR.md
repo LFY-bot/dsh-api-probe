@@ -40,7 +40,7 @@ Syntax/diff checks and offline provider-structure validation passed. `npm pack -
 
 This local branch is **not declared release-ready**. Browser control could not connect to the existing debugging endpoint. No real-profile installation, actual selector update, theme/narrow-screen/native focus checks or before/after screenshots were performed; hook-driven client tests do not establish layout behavior. Existing repository screenshots show the baseline only.
 
-The saved-result card includes **Open model settings** when the Host provides `settingsNavigation.openSection(sectionId)`, and falls back to a truthful “sidebar Settings → Models” instruction on older hosts. The companion DSH change adds this service in the settings shell's access-controlled lifetime without replacing its launcher. It is maintained separately in `dsh-host-settings-opener` on `feat-settings-open-command`, based on `dsh-v0.2.2-rc.5`; it is not merged into the installed Host or published remotely.
+The saved-result card offers **Open model settings** only when the Host provides the optional `settingsNavigation.openSection(sectionId)` capability, and otherwise falls back to a truthful “sidebar Settings → Models” instruction. The dependency is optional injection: the plugin runs unchanged on hosts without it, and no Host change is required for this PR.
 
 Independent verification is complete for the code and mock-test scope. Fresh reviewers confirmed both validation fixes, the final fixture cleanup, unchanged original assertion counts, and 18/18 target fingerprints. The final review found no new product regression or assertion weakening. See [VALIDATION.md](VALIDATION.md) for commands, results and evidence boundaries.
 
