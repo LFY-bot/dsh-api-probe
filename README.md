@@ -1,17 +1,20 @@
-# API 体检（DeepSeek Harness 插件）
+# API 体检 · dsh-api-probe
 
 [![npm version](https://img.shields.io/npm/v/dsh-api-probe?label=npm)](https://www.npmjs.com/package/dsh-api-probe)
 [![CI](https://img.shields.io/github/actions/workflow/status/LFY-bot/dsh-api-probe/ci.yml?label=tests%20230)](https://github.com/LFY-bot/dsh-api-probe/actions)
 [![license](https://img.shields.io/npm/l/dsh-api-probe)](LICENSE)
 
-拿到一个陌生的 API 地址和 Key，不知道它到底能不能用、快不快？
-尤其是在薅**免费 API 池和中转站**的时候——今天还能跑、明天限流、后天突然降智，光看它回不回话根本分不清是哪一种。
-装上这个插件，在 Harness 左侧栏点一下 **「API 体检」**，填两项，点一下按钮，30 秒给你答案。
+一个 DeepSeek Harness 插件：在把 API Key 填进环境变量之前，先测它能不能稳定用于开发和生产。
+
+填上地址和 Key，点一下，30 秒告诉你：能不能用、多快、稳不稳；坏了卡在哪一环、请求发出去没有。
 
 ![图标](icon.svg)
 
 <details>
 <summary><b>English summary</b></summary>
+
+A DeepSeek Harness plugin: test whether an API key is stable enough for
+development and production, before you put it in your environment variables.
 
 Paste an API base URL and an API key, get a verdict in about 30 seconds: does it
 work, is it fast, how fast, how reliable.
@@ -42,21 +45,11 @@ MIT licensed. Runs inside DeepSeek Harness (≥ 0.2.0-rc.2) as a plugin.
 
 ![面板](assets/panel-form.png)
 
-**测完三个指标一目了然，失败时直接告诉你请求发出去没有。**
-
-> 卡在第四步：115 字节的请求正文已经发出去了，服务商连 HTTP 状态行都没回。
-
-![检测结果](assets/report-result.png)
-
-**Key 有效但被限流时，它会直说是限流，不会含糊成「调不动模型」。**
+**Key 有效但被限流时，它会直说是限流，不会含糊成「调不动模型」；三轮全被掐时，指标显示「—」而不是编一个数。**
 
 ![失败诊断](assets/report-failure.png)
 
-**三轮全被掐时，指标显示「—」而不是编一个数，失败原文也一并列出。**
-
-![全失败](assets/report-metrics.png)
-
-> 上面几张是在**免费额度**的服务商上测的，成功率没跑满——真实情况就是这样。
+> 截图实测用的是**免费额度**服务商，成功率没跑满——真实情况就是这样。
 > 指标不会为了好看去修饰，缺数据就写「—」。
 
 ---
@@ -107,8 +100,6 @@ MIT licensed. Runs inside DeepSeek Harness (≥ 0.2.0-rc.2) as a plugin.
 | 对端断连 | **请求写出去了**，对端一个字节都没给就关连接 | 被网关拦了、Key 被封、或线路不对 |
 | 等不到正文 | 状态 200，但一个 token 都没等到 | 上游排队或卡死，隔几十秒重试 |
 
-这张表不是装饰。以前只要出现「没回应」，面板一律显示成「调不动模型」——那是在替服务商下结论，而工具当时真正知道的只有「我自己这次请求卡住了」。现在结论会跟着证据走。
-
 ---
 
 ## 安装
@@ -145,15 +136,13 @@ dsh plugin --profile desktop add link:"/绝对路径/dsh-api-probe"
 
 装完同样需要**完全重启** DeepSeek Harness —— 插件是启动时加载的，不热更新。
 
-**前置条件**：DeepSeek Harness ≥ `0.2.0-rc.2`。安装前建议先跑一次 `自检.bat`
-（或 `node tests/run_tests.js` 等三个套件）。
+**前置条件**：DeepSeek Harness ≥ `0.2.0-rc.2`。
 
 ---
 
 ## 怎么用
 
-1. **服务商** — 下拉里选你用的那家，地址会自动填好（37 个预设，覆盖 OpenAI 兼容、
-   Anthropic 原生、Gemini 原生和本地 Ollama/LM Studio；没有就选「自定义」自己填）
+1. **服务商** — 下拉里选你用的那家，地址会自动填好（37 个预设；没有就选「自定义」自己填）
 2. **API 地址** — 对方给你的网址。**只填域名也行**，后面自动补 `/v1`；已经带路径的按原样使用
 3. **API Key** — 粘贴进来
 4. **模型名** — **推荐填上你打算用的那个模型名**，测的就是它。留空则由插件去调
@@ -163,11 +152,10 @@ dsh plugin --profile desktop add link:"/绝对路径/dsh-api-probe"
 
 出来的结果可以直接点 **「复制报告」** 发给别人。
 
-> **为什么预设里没有模型名？** 因为同一个模型在不同厂商的 ID 完全不同
+> **为什么预设里没有模型名？** 同一个模型在不同厂商的 ID 完全不同
 > （NVIDIA 的 `deepseek-ai/deepseek-v4.1-flash`、Cloudflare 的
 > `@cf/deepseek/deepseek-v4.1-flash`、深度求索官方的 `deepseek-chat` 是同一个东西），
-> 中转站还会再改一次名，而且模型随时下架。过期的提示看起来很权威，却会直接把人
-> 送进 400 错误。**该地址自己的 `/models` 响应是唯一不会腐烂的来源。**
+> 中转站还会再改一次名，而且模型随时下架。**该地址自己的 `/models` 响应是唯一不会腐烂的来源。**
 
 ### 关于 Key 的安全
 
@@ -190,20 +178,11 @@ dsh plugin --profile desktop add link:"/绝对路径/dsh-api-probe"
 | **Anthropic 原生** | DeepSeek / Claude 的 `/messages` 接口 |
 | **Google Gemini 原生** | Key 放在网址里那种 |
 
-**37 个服务商预设**，涵盖阿里云百炼、百川、硅基流动、火山引擎、阶跃星辰、魔搭、
-MiniMax、商汤、讯飞星火、月之暗面、智谱，以及 Anthropic、Baseten、Cerebras、
-Chutes、Cloudflare Workers AI、DeepInfra、DeepSeek、Featherless、Fireworks、
-Gemini、Groq、Hyperbolic、Mistral、Nebius、NVIDIA NIM、Novita、OpenAI、
-OpenRouter、Perplexity、SambaNova、Together、xAI，以及本地 Ollama / LM Studio /
-llama.cpp·one-api。
-
-完整列表随时可以自己打印：
+**37 个服务商预设**：覆盖国内外主流厂商（阿里云百炼、硅基流动、火山引擎、魔搭、DeepSeek、智谱、月之暗面、NVIDIA NIM、OpenRouter、Groq、Mistral 等）以及本地 Ollama / LM Studio。完整列表随时自己打印：
 
 ```bash
 node tests/check_providers.mjs           # 打印全部预设 + 结构校验
 node tests/check_providers.mjs --online  # 再逐个探测地址是否还活着
-# 抽检几家（不必一次全打，避免对网关造成突发流量）：
-node tests/check_providers.mjs --online --only=xfeng,deepseek,nvidia
 ```
 
 ---
@@ -215,12 +194,7 @@ dsh-api-probe/
 ├─ lib/index.js      宿主端：探测逻辑 + HTTP 路由
 ├─ lib/client.js     前端：React 面板（手写 createElement，无构建步骤）
 ├─ cordis.patch.yml  让插件出现在 Web 端插件名单里
-├─ tests/
-│  ├─ run_tests.js          129 项：探测逻辑、指标口径、各类故障
-│  ├─ run_client_tests.mjs   75 项：界面数据契约与文案契约
-│  ├─ run_route_tests.js     26 项：HTTP 路由、安全栅栏、NDJSON 流
-│  ├─ mock_api.js            测试用假服务端
-│  └─ check_providers.mjs    预设地址核对（离线结构 / 在线逐个探测）
+├─ tests/            三个套件共 230 项 + mock 服务端 + 预设核对
 └─ 安装.bat / 卸载.bat / 自检.bat
 ```
 
@@ -231,54 +205,15 @@ npm test                    # 三个套件一起跑
 npm run check:providers     # 供应商预设结构校验
 ```
 
-无需 `npm install` —— 本插件零第三方依赖。
-
-> ⚠️ **三个套件都要跑。** 改 `PRESETS` 只跑 `run_tests.js` 是抓不到问题的，
-> 而曾经有一次因为正则没跟着改，19 条断言静默失效、套件照样报绿。
-> 详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-### 设计上几个刻意的选择
-
-**用裸 socket 而不是 `fetch`。** 首字延迟要的是每个数据块真实到达的时刻，`fetch`
-的封装会把边界抹掉；顺带也躲开了宿主里 undici 全局分发的那个压缩头坑。代理支持
-退化成 HTTP CONNECT 隧道。
-
-**路由必须写文档相对路径（`api/...`，不带前导斜杠）。** Harness 用
-`<base href="./">` 提供 GUI，写成 `/api/...` 会逃出部署前缀，请求根本到不了插件
-（上游 issue #1707）。
-
-**客户端不写 JSX。** 这个文件由浏览器直接执行，没有编译步骤，所以全程
-`React.createElement`。
-
-**只用 `react` 和 `react/jsx-runtime` 两个 require。** 这是宿主 `__ModuleLoader__`
-唯一提供的东西。
-
-**安全栅栏只有一份。** 探测路由要拿 Key 并向外拨任意 URL，所以必须 loopback-only：
-socket 地址（`127/8`、`::1`、IPv4-mapped）+ Host 头 + `sec-fetch-site` / `Origin`
-同源三重校验；`X-Forwarded-For` 一律不信。配对设备走 `remoteWebUiPairing` 单独放行。
-
-**`state.cfg` 存的是打码副本。** 这个对象会原样回传浏览器并写进报告，明文 Key
-不能留在里面——这是实际踩到过的坑。
-
-**预设只存地址，不存模型名。** 厂商控制的字符串会腐烂，而我们自己编的字符串
-同样会腐烂，两种都是给用户一个看起来很权威、实际把人送进 400 的答案。模型名
-由该地址的 `/models` 决定；地址则用 `check_providers.mjs` 定期复核。
-
-### 已知边界
-
-- 诊断文案（报错解释、结论）是中文，界面上其余部分是中英双语。诊断文案只有
-  宿主一份，避免两处维护漂移。
-- 没有测 SSE 中途断流后的续传，也不支持流式中途改参数。
-- HTTP/2 不支持（走 HTTP/1.1），对测速结果无影响。
-- 预设里的 base URL 是**起点，不是保证**：厂商会不打招呼地换域名。
-  `check_providers.mjs --online` 就是为此存在的。
+无需 `npm install` —— 本插件零第三方依赖。改代码前请先读
+[CONTRIBUTING.md](CONTRIBUTING.md)：三套件都要跑、不要给预设加模型名，
+以及设计取舍（裸 socket、路由相对路径、loopback 安全栅栏等）和已知边界都写在那里。
 
 ---
 
 ## 参与贡献
 
-欢迎提 Issue 和 PR。请先读 [CONTRIBUTING.md](CONTRIBUTING.md) —— 里面写清了
-「三套件都要跑」和「不要给预设加模型名」这两条踩过坑才定下来的约定。
+欢迎提 Issue 和 PR，请先读 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 发现问题请用 [Bug 模板](.github/ISSUE_TEMPLATE/bug_report.yml)。
 **请不要在 Issue 里贴任何真实的 API Key。**
