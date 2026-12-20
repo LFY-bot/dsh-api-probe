@@ -176,7 +176,7 @@ dsh plugin --profile desktop add link:"/绝对路径/dsh-api-probe"
 |---|---|
 | **OpenAI 兼容** | 几乎所有中转站、国内厂商都走这个，默认就是这个 |
 | **Anthropic 原生** | DeepSeek / Claude 的 `/messages` 接口 |
-| **Google Gemini 原生** | Key 放在网址里那种 |
+| **Google Gemini 原生** | 谷歌官方 `v1beta` 接口（`generativelanguage.googleapis.com`），Key 跟在网址里（`?key=`） |
 
 **37 个服务商预设**：覆盖国内外主流厂商（阿里云百炼、硅基流动、火山引擎、魔搭、DeepSeek、智谱、月之暗面、NVIDIA NIM、OpenRouter、Groq、Mistral 等）以及本地 Ollama / LM Studio。完整列表随时自己打印：
 
